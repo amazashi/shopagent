@@ -1,0 +1,80 @@
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE / Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.envrc
+*.egg-info/
+dist/
+build/
+
+# Build output
+.next/
+out/
+coverage/
+.nuxt/
+.cache/
+apps/api/dist/
+apps/worker/dist/
+apps/admin/dist/
+/release/
+
+# Local media / probe artifacts under test/
+test/**/*.mp4
+test/**/*.wav
+test/**/*.WAV
+test/**/*.mp3
+test/reprobe_models_run.log
+test/outputs/
+
+
+# Local backups & sensitive docs
+backup/
+**/测试用API*
+
+# Database local files
+*.sqlite
+*.sqlite3
+*.db
+
+# Temp / upload (local dev)
+tmp/
+temp/
+uploads/
+*.tmp
+
+# Docker local overrides
+docker-compose.override.yml

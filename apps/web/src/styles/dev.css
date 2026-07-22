@@ -1,0 +1,77 @@
+.mock-dev-console {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1200;
+  font-family: inherit;
+}
+
+.mock-dev-console-toggle {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: #111827;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.mock-dev-console-panel {
+  margin-top: 8px;
+  width: 240px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.mock-dev-console-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.8125rem;
+}
+
+.mock-dev-console-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.mock-dev-console-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.mock-dev-console-field select {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.8125rem;
+}
+
+.mock-dev-console-reset {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #f9fafb;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.mock-dev-console-reset:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

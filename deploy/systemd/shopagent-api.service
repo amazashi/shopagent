@@ -1,0 +1,21 @@
+[Unit]
+Description=ShopAgent API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=shopagent
+Group=shopagent
+WorkingDirectory=/opt/shopagent/apps/api
+EnvironmentFile=/opt/shopagent/apps/api/.env
+ExecStart=/usr/bin/node dist/main.js
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

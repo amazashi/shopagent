@@ -1,0 +1,57 @@
+.ws-dh-library-loading {
+  margin: 0 0 10px;
+  font-size: 0.8125rem;
+  color: #6b7280;
+}
+
+.ws-ev-footer-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.ws-quote-breakdown {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+}
+
+.ws-quote-breakdown--loading {
+  color: #6b7280;
+  font-size: 0.8125rem;
+}
+
+.ws-quote-breakdown-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ws-quote-breakdown-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ws-quote-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.8125rem;
+  color: #374151;
+}
+
+.ws-quote-breakdown-row--total {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed #d1d5db;
+  font-weight: 600;
+  color: #111827;
+}
+

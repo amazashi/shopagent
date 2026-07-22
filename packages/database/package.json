@@ -1,0 +1,26 @@
+{
+  "name": "@shopagent/database",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prisma schema & DB client (TASK-002)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "npm run generate && tsc -p tsconfig.json",
+    "generate": "node ../../scripts/prisma-cli.mjs generate",
+    "db:migrate": "node ../../scripts/db-apply.mjs migrate",
+    "db:seed": "node ../../scripts/db-apply.mjs seed",
+    "db:reset": "node ../../scripts/db-apply.mjs reset",
+    "db:validate": "node ../../scripts/prisma-cli.mjs validate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.5.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.5.0",
+    "typescript": "^5.8.2"
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma"
+  }
+}

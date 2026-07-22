@@ -1,0 +1,596 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    BigInt    @id @db.UnsignedBigInt
+  publicId              String    @unique @map("public_id") @db.VarChar(32)
+  email                 String    @unique @db.VarChar(191)
+  passwordHash          String    @map("password_hash") @db.VarChar(255)
+  nickname              String?   @db.VarChar(100)
+  avatarUrl             String?   @map("avatar_url") @db.VarChar(500)
+  locale                String    @default("en") @db.VarChar(10)
+  status                String    @default("active") @db.VarChar(32)
+  inviterUserId         BigInt?   @map("inviter_user_id") @db.UnsignedBigInt
+  shareProgramEnabled   Boolean   @default(false) @map("share_program_enabled") @db.TinyInt
+  emailVerifiedAt       DateTime? @map("email_verified_at")
+  lastLoginAt           DateTime? @map("last_login_at")
+  createdAt             DateTime  @map("created_at")
+  updatedAt             DateTime  @map("updated_at")
+
+  @@index([inviterUserId], map: "idx_users_inviter")
+  @@index([status], map: "idx_users_status")
+  @@map("users")
+}
+
+model AdminUser {
+  id           BigInt    @id @db.UnsignedBigInt
+  email        String    @unique @db.VarChar(191)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  displayName  String?   @map("display_name") @db.VarChar(100)
+  role         String    @default("super_admin") @db.VarChar(32)
+  status       String    @default("active") @db.VarChar(32)
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @map("created_at")
+  updatedAt    DateTime  @map("updated_at")
+
+  @@index([status], map: "idx_admin_users_status")
+  @@map("admin_users")
+}
+
+model InvitationCode {
+  id               BigInt    @id @db.UnsignedBigInt
+  code             String    @unique @db.VarChar(64)
+  codeType         String    @default("register") @map("code_type") @db.VarChar(32)
+  createdByUserId  BigInt?   @map("created_by_user_id") @db.UnsignedBigInt
+  distributorUserId BigInt?  @map("distributor_user_id") @db.UnsignedBigInt
+  campaignName     String?   @map("campaign_name") @db.VarChar(100)
+  maxUses          Int       @default(1) @map("max_uses")
+  usedCount        Int       @default(0) @map("used_count")
+  expiresAt        DateTime? @map("expires_at")
+  status           String    @default("active") @db.VarChar(32)
+  createdAt        DateTime  @map("created_at")
+  updatedAt        DateTime  @map("updated_at")
+
+  @@index([status, expiresAt], map: "idx_invitation_status_expire")
+  @@index([distributorUserId, status], map: "idx_invitation_distributor")
+  @@map("invitation_codes")
+}
+
+model InvitationRecord {
+  id               BigInt   @id @db.UnsignedBigInt
+  invitationCodeId BigInt   @map("invitation_code_id") @db.UnsignedBigInt
+  inviterUserId    BigInt?  @map("inviter_user_id") @db.UnsignedBigInt
+  invitedUserId    BigInt   @unique @map("invited_user_id") @db.UnsignedBigInt
+  createdAt        DateTime @map("created_at")
+
+  @@index([inviterUserId], map: "idx_inviter_user")
+  @@index([invitationCodeId], map: "idx_invitation_code")
+  @@map("invitation_records")
+}
+
+model PointAccount {
+  userId              BigInt   @id @map("user_id") @db.UnsignedBigInt
+  availablePoints     BigInt   @default(0) @map("available_points")
+  frozenPoints        BigInt   @default(0) @map("frozen_points")
+  totalRechargePoints BigInt   @default(0) @map("total_recharge_points")
+  totalConsumedPoints BigInt   @default(0) @map("total_consumed_points")
+  version             Int      @default(0)
+  updatedAt           DateTime @map("updated_at")
+
+  @@map("point_accounts")
+}
+
+model PointTransaction {
+  id               BigInt   @id @db.UnsignedBigInt
+  userId           BigInt   @map("user_id") @db.UnsignedBigInt
+  transactionNo    String   @unique @map("transaction_no") @db.VarChar(64)
+  idempotencyKey   String   @map("idempotency_key") @db.VarChar(128)
+  type             String   @db.VarChar(32)
+  changeAvailable  BigInt   @default(0) @map("change_available")
+  changeFrozen     BigInt   @default(0) @map("change_frozen")
+  balanceAvailable BigInt   @map("balance_available")
+  balanceFrozen    BigInt   @map("balance_frozen")
+  relatedType      String?  @map("related_type") @db.VarChar(32)
+  relatedId        BigInt?  @map("related_id") @db.UnsignedBigInt
+  remark           String?  @db.VarChar(500)
+  operatorUserId   BigInt?  @map("operator_user_id") @db.UnsignedBigInt
+  createdAt        DateTime @map("created_at")
+
+  @@unique([userId, idempotencyKey], map: "uk_points_idempotency")
+  @@index([userId, createdAt], map: "idx_point_user_created")
+  @@index([userId, type, createdAt], map: "idx_point_user_type")
+  @@index([relatedType, relatedId], map: "idx_point_related")
+  @@map("point_transactions")
+}
+
+model Quote {
+  id              BigInt   @id @db.UnsignedBigInt
+  quoteNo         String   @unique @map("quote_no") @db.VarChar(64)
+  userId          BigInt   @map("user_id") @db.UnsignedBigInt
+  featureId       BigInt   @map("feature_id") @db.UnsignedBigInt
+  modelId         BigInt?  @map("model_id") @db.UnsignedBigInt
+  featureCode     String   @map("feature_code") @db.VarChar(64)
+  modelCode       String   @map("model_code") @db.VarChar(100)
+  inputHash       String   @map("input_hash") @db.Char(64)
+  inputSnapshot   Json     @map("input_snapshot")
+  pricingSnapshot Json     @map("pricing_snapshot")
+  estimatedPoints BigInt   @map("estimated_points")
+  breakdown       Json?
+  status          String   @default("active") @db.VarChar(32)
+  usedByTaskId    BigInt?  @map("used_by_task_id") @db.UnsignedBigInt
+  expiresAt       DateTime @map("expires_at")
+  createdAt       DateTime @map("created_at")
+
+  @@index([userId, status, expiresAt], map: "idx_quotes_user_status")
+  @@index([expiresAt, status], map: "idx_quotes_expires")
+  @@map("quotes")
+}
+
+model CreditReservation {
+  id             BigInt   @id @db.UnsignedBigInt
+  userId         BigInt   @map("user_id") @db.UnsignedBigInt
+  taskId         BigInt   @unique @map("task_id") @db.UnsignedBigInt
+  quoteId        BigInt?  @map("quote_id") @db.UnsignedBigInt
+  reservedPoints BigInt   @map("reserved_points")
+  status         String   @default("frozen") @db.VarChar(32)
+  idempotencyKey String  @map("idempotency_key") @db.VarChar(128)
+  createdAt      DateTime @map("created_at")
+  updatedAt      DateTime @map("updated_at")
+
+  @@unique([userId, idempotencyKey], map: "uk_credit_res_idempotency")
+  @@index([userId, status], map: "idx_credit_res_user_status")
+  @@map("credit_reservations")
+}
+
+model AiFeature {
+  id              BigInt   @id @db.UnsignedBigInt
+  featureCode     String   @unique @map("feature_code") @db.VarChar(64)
+  nameZh          String   @map("name_zh") @db.VarChar(100)
+  nameEn          String   @map("name_en") @db.VarChar(100)
+  category        String   @db.VarChar(32)
+  status          String   @default("active") @db.VarChar(32)
+  pointMultiplier Decimal  @default(1.0000) @map("point_multiplier") @db.Decimal(10, 4)
+  nsfwAllowed     Boolean  @default(false) @map("nsfw_allowed") @db.TinyInt
+  inputSchema     Json?    @map("input_schema")
+  config          Json?
+  createdAt       DateTime @map("created_at")
+  updatedAt       DateTime @map("updated_at")
+
+  @@map("ai_features")
+}
+
+model AiModel {
+  id                BigInt   @id @db.UnsignedBigInt
+  modelCode         String   @unique @map("model_code") @db.VarChar(100)
+  displayName       String   @map("display_name") @db.VarChar(100)
+  provider          String   @db.VarChar(32)
+  modelType         String   @map("model_type") @db.VarChar(32)
+  modelClass        String?  @map("model_class") @db.VarChar(16)
+  providerModelCode String   @map("provider_model_code") @db.VarChar(191)
+  status            String   @default("active") @db.VarChar(32)
+  nsfwAllowed       Boolean  @default(false) @map("nsfw_allowed") @db.TinyInt
+  defaultParams     Json?    @map("default_params")
+  config            Json?
+  createdAt         DateTime @map("created_at")
+  updatedAt         DateTime @map("updated_at")
+
+  @@index([modelType, status], map: "idx_model_type_status")
+  @@map("ai_models")
+}
+
+model ModelCapability {
+  id                     BigInt  @id @db.UnsignedBigInt
+  modelId                BigInt  @map("model_id") @db.UnsignedBigInt
+  capability             String  @db.VarChar(50)
+  maxReferenceImages     Int     @default(0) @map("max_reference_images")
+  maxReferenceVideos     Int     @default(0) @map("max_reference_videos")
+  maxReferenceAudios     Int     @default(0) @map("max_reference_audios")
+  supportsFirstLastFrame Boolean @default(false) @map("supports_first_last_frame") @db.TinyInt
+  supportsAudio          Boolean @default(false) @map("supports_audio") @db.TinyInt
+  durationMin            Int?    @map("duration_min")
+  durationMax            Int?    @map("duration_max")
+  supportedRatios        Json?   @map("supported_ratios")
+  supportedResolutions   Json?   @map("supported_resolutions")
+  config                 Json?
+
+  @@unique([modelId, capability], map: "uk_model_capability")
+  @@map("model_capabilities")
+}
+
+model ModelPricingRule {
+  id             BigInt    @id @db.UnsignedBigInt
+  modelId        BigInt    @map("model_id") @db.UnsignedBigInt
+  capability     String?   @db.VarChar(50)
+  resolution     String?   @db.VarChar(30)
+  aspectRatio    String?   @map("aspect_ratio") @db.VarChar(20)
+  durationSeconds Int?     @map("duration_seconds")
+  basePoints     BigInt    @map("base_points")
+  pricingFormula Json?     @map("pricing_formula")
+  priority       Int       @default(100)
+  effectiveFrom  DateTime  @map("effective_from")
+  effectiveTo    DateTime? @map("effective_to")
+  status         String    @default("active") @db.VarChar(32)
+
+  @@index([modelId, capability, status, effectiveFrom, effectiveTo], map: "idx_model_price_lookup")
+  @@map("model_pricing_rules")
+}
+
+model FeatureModelMapping {
+  id           BigInt   @id @db.UnsignedBigInt
+  featureId    BigInt   @map("feature_id") @db.UnsignedBigInt
+  modelId      BigInt   @map("model_id") @db.UnsignedBigInt
+  stageCode    String   @map("stage_code") @db.VarChar(64)
+  isSelectable Boolean  @default(false) @map("is_selectable") @db.TinyInt
+  isDefault    Boolean  @default(false) @map("is_default") @db.TinyInt
+  sortOrder    Int      @default(0) @map("sort_order")
+  constraints  Json?
+  points       BigInt?  @db.UnsignedBigInt
+  status       String   @default("active") @db.VarChar(32)
+  createdAt    DateTime @map("created_at")
+  updatedAt    DateTime @map("updated_at")
+
+  @@unique([featureId, stageCode, modelId], map: "uk_feature_stage_model")
+  @@index([featureId, stageCode, status], map: "idx_feature_stage")
+  @@map("feature_model_mappings")
+}
+
+model Provider {
+  id           BigInt   @id @db.UnsignedBigInt
+  providerCode String   @unique @map("provider_code") @db.VarChar(64)
+  displayName  String   @map("display_name") @db.VarChar(100)
+  status       String   @default("active") @db.VarChar(32)
+  config       Json?
+  createdAt    DateTime @map("created_at")
+  updatedAt    DateTime @map("updated_at")
+
+  @@map("providers")
+}
+
+model ProviderAccount {
+  id            BigInt   @id @db.UnsignedBigInt
+  providerId    BigInt   @map("provider_id") @db.UnsignedBigInt
+  accountName   String   @map("account_name") @db.VarChar(100)
+  credentialRef String   @map("credential_ref") @db.VarChar(191)
+  status        String   @default("active") @db.VarChar(32)
+  qpsLimit      Int?     @map("qps_limit")
+  config        Json?
+  createdAt     DateTime @map("created_at")
+  updatedAt     DateTime @map("updated_at")
+
+  @@index([providerId, status], map: "idx_provider_accounts")
+  @@map("provider_accounts")
+}
+
+model ProviderEndpoint {
+  id                BigInt    @id @db.UnsignedBigInt
+  providerId        BigInt?   @map("provider_id") @db.UnsignedBigInt
+  providerAccountId BigInt?   @map("provider_account_id") @db.UnsignedBigInt
+  provider          String    @db.VarChar(32)
+  endpointName      String    @map("endpoint_name") @db.VarChar(100)
+  baseUrl           String    @map("base_url") @db.VarChar(500)
+  credentialRef     String    @map("credential_ref") @db.VarChar(191)
+  weight            Int       @default(100)
+  status            String    @default("active") @db.VarChar(32)
+  failCount         Int       @default(0) @map("fail_count")
+  lastFailedAt      DateTime? @map("last_failed_at")
+  resetAt           DateTime? @map("reset_at")
+  config            Json?
+  createdAt         DateTime  @map("created_at")
+  updatedAt         DateTime  @map("updated_at")
+
+  @@unique([provider, endpointName], map: "uk_provider_endpoint")
+  @@index([provider, status, weight], map: "idx_endpoint_select")
+  @@map("provider_endpoints")
+}
+
+model MediaAsset {
+  id              BigInt    @id @db.UnsignedBigInt
+  userId          BigInt    @map("user_id") @db.UnsignedBigInt
+  displayName     String?   @map("display_name") @db.VarChar(100)
+  storageProvider String    @default("oss") @map("storage_provider") @db.VarChar(32)
+  bucket          String    @db.VarChar(100)
+  objectKey       String    @map("object_key") @db.VarChar(500)
+  url             String?   @db.VarChar(1000)
+  mediaType       String    @map("media_type") @db.VarChar(32)
+  mimeType        String?   @map("mime_type") @db.VarChar(100)
+  fileSize        BigInt?   @map("file_size") @db.UnsignedBigInt
+  width           Int?
+  height          Int?
+  durationSeconds Decimal?  @map("duration_seconds") @db.Decimal(10, 3)
+  sha256          String?   @db.Char(64)
+  sourceType      String    @default("user_upload") @map("source_type") @db.VarChar(32)
+  provider        String?   @db.VarChar(32)
+  providerResourceId String? @map("provider_resource_id") @db.VarChar(191)
+  isTemporary     Boolean   @default(false) @map("is_temporary") @db.TinyInt
+  expiresAt       DateTime? @map("expires_at")
+  status          String    @default("active") @db.VarChar(32)
+  deletedAt       DateTime? @map("deleted_at")
+  createdAt       DateTime  @map("created_at")
+
+  @@index([userId, mediaType], map: "idx_asset_user_type")
+  @@index([provider, providerResourceId], map: "idx_asset_provider_resource")
+  @@index([sha256], map: "idx_asset_sha256")
+  @@index([isTemporary, expiresAt], map: "idx_asset_expiry")
+  @@map("media_assets")
+}
+
+model GalleryItem {
+  id        BigInt   @id @db.UnsignedBigInt
+  userId    BigInt   @map("user_id") @db.UnsignedBigInt
+  assetId   BigInt   @map("asset_id") @db.UnsignedBigInt
+  category  String   @db.VarChar(20)
+  createdAt DateTime @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  @@unique([userId, assetId], map: "uk_gallery_user_asset")
+  @@index([userId, category, createdAt], map: "idx_gallery_user_category")
+  @@map("image_gallery_items")
+}
+
+model GenerationTask {
+  id               BigInt    @id @db.UnsignedBigInt
+  taskNo           String    @unique @map("task_no") @db.VarChar(64)
+  userId           BigInt    @map("user_id") @db.UnsignedBigInt
+  featureId        BigInt    @map("feature_id") @db.UnsignedBigInt
+  selectedModelId  BigInt?   @map("selected_model_id") @db.UnsignedBigInt
+  parentTaskId     BigInt?   @map("parent_task_id") @db.UnsignedBigInt
+  title            String?   @db.VarChar(255)
+  status           String    @default("draft") @db.VarChar(32)
+  settlementStatus String    @default("none") @map("settlement_status") @db.VarChar(32)
+  priority         Int       @default(100)
+  inputData        Json      @map("input_data")
+  outputData       Json?     @map("output_data")
+  pricingSnapshot  Json      @map("pricing_snapshot")
+  featureSnapshot  Json      @map("feature_snapshot")
+  estimatedPoints  BigInt    @default(0) @map("estimated_points")
+  frozenPoints     BigInt    @default(0) @map("frozen_points")
+  consumedPoints   BigInt    @default(0) @map("consumed_points")
+  progress         Int       @default(0) @db.UnsignedTinyInt
+  nsfwMode         Boolean   @default(false) @map("nsfw_mode") @db.TinyInt
+  errorCode        String?   @map("error_code") @db.VarChar(100)
+  errorMessage     String?   @map("error_message") @db.Text
+  startedAt        DateTime? @map("started_at")
+  finishedAt       DateTime? @map("finished_at")
+  createdAt        DateTime  @map("created_at")
+  updatedAt        DateTime  @map("updated_at")
+
+  @@index([userId, createdAt], map: "idx_task_user_created")
+  @@index([status, priority, createdAt], map: "idx_task_status_priority")
+  @@index([status, finishedAt], map: "idx_task_failed")
+  @@index([parentTaskId], map: "idx_task_parent")
+  @@map("generation_tasks")
+}
+
+model Work {
+  id            BigInt    @id @db.UnsignedBigInt
+  userId        BigInt    @map("user_id") @db.UnsignedBigInt
+  taskId        BigInt    @map("task_id") @db.UnsignedBigInt
+  workType      String    @map("work_type") @db.VarChar(32)
+  title         String    @db.VarChar(255)
+  coverAssetId  BigInt?   @map("cover_asset_id") @db.UnsignedBigInt
+  finalAssetId  BigInt?   @map("final_asset_id") @db.UnsignedBigInt
+  visibility    String    @default("private") @db.VarChar(32)
+  status        String    @default("ready") @db.VarChar(32)
+  deletedAt     DateTime? @map("deleted_at")
+  createdAt     DateTime  @map("created_at")
+  updatedAt     DateTime  @map("updated_at")
+
+  @@index([userId, createdAt], map: "idx_work_user_created")
+  @@index([userId, status, createdAt], map: "idx_work_user_status")
+  @@index([visibility, status, createdAt], map: "idx_work_explore")
+  @@index([taskId], map: "idx_work_task")
+  @@map("works")
+}
+
+model ExploreUpload {
+  id              BigInt    @id @db.UnsignedBigInt
+  adminUserId     BigInt    @map("admin_user_id") @db.UnsignedBigInt
+  title           String    @db.VarChar(255)
+  mediaType       String    @map("media_type") @db.VarChar(16)
+  mimeType        String    @map("mime_type") @db.VarChar(100)
+  fileSize        BigInt    @map("file_size") @db.UnsignedBigInt
+  storageProvider String    @default("oss") @map("storage_provider") @db.VarChar(32)
+  bucket          String    @db.VarChar(100)
+  objectKey       String    @map("object_key") @db.VarChar(500)
+  url             String?   @db.VarChar(1000)
+  status          String    @default("uploading") @db.VarChar(32)
+  selected        Boolean   @default(true) @db.TinyInt
+  deletedAt       DateTime? @map("deleted_at")
+  createdAt       DateTime  @map("created_at")
+  updatedAt       DateTime  @map("updated_at")
+
+  @@index([selected, status, createdAt], map: "idx_explore_upload_selected")
+  @@index([adminUserId, createdAt], map: "idx_explore_upload_admin")
+  @@map("explore_uploads")
+}
+
+model AuditLog {
+  id          BigInt   @id @db.UnsignedBigInt
+  adminUserId BigInt   @map("admin_user_id") @db.UnsignedBigInt
+  module      String   @db.VarChar(64)
+  action      String   @db.VarChar(64)
+  targetType  String?  @map("target_type") @db.VarChar(64)
+  targetId    BigInt?  @map("target_id") @db.UnsignedBigInt
+  reason      String?  @db.VarChar(500)
+  beforeData  Json?    @map("before_data")
+  afterData   Json?    @map("after_data")
+  ip          String?  @db.VarChar(64)
+  createdAt   DateTime @map("created_at")
+
+  @@index([targetType, targetId], map: "idx_audit_logs_target")
+  @@index([createdAt], map: "idx_audit_logs_created")
+  @@index([adminUserId, createdAt], map: "idx_audit_logs_admin")
+  @@map("audit_logs")
+}
+
+model SystemConfig {
+  id          BigInt   @id @db.UnsignedBigInt
+  configKey   String   @unique @map("config_key") @db.VarChar(100)
+  configValue Json     @map("config_value")
+  description String?  @db.VarChar(255)
+  updatedBy   BigInt?  @map("updated_by") @db.UnsignedBigInt
+  createdAt   DateTime @map("created_at")
+  updatedAt   DateTime @map("updated_at")
+
+  @@map("system_configs")
+}
+
+model SchemaMigration {
+  version   String   @id @db.VarChar(32)
+  appliedAt DateTime @map("applied_at")
+
+  @@map("schema_migrations")
+}
+
+model DistributorProfile {
+  userId               BigInt    @id @map("user_id") @db.UnsignedBigInt
+  status               String    @default("disabled") @db.VarChar(32)
+  commissionRate       Decimal   @default(0.0000) @map("commission_rate") @db.Decimal(8, 4)
+  totalCommission      Decimal   @default(0) @map("total_commission") @db.Decimal(14, 2)
+  availableCommission  Decimal   @default(0) @map("available_commission") @db.Decimal(14, 2)
+  withdrawnCommission  Decimal   @default(0) @map("withdrawn_commission") @db.Decimal(14, 2)
+  enabledAt            DateTime? @map("enabled_at")
+  updatedAt            DateTime  @map("updated_at")
+
+  @@index([status], map: "idx_distributor_status")
+  @@map("distributor_profiles")
+}
+
+model PointPackage {
+  id          BigInt   @id @db.UnsignedBigInt
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(100)
+  points      BigInt
+  bonusPoints BigInt   @default(0) @map("bonus_points")
+  price       Decimal  @db.Decimal(14, 2)
+  currency    String   @db.VarChar(10)
+  regionType  String   @map("region_type") @db.VarChar(20)
+  sortOrder   Int      @default(0) @map("sort_order")
+  status      String   @default("active") @db.VarChar(32)
+  createdAt   DateTime @map("created_at")
+  updatedAt   DateTime @map("updated_at")
+
+  @@map("point_packages")
+}
+
+model PaymentOrder {
+  id                 BigInt    @id @db.UnsignedBigInt
+  orderNo            String    @unique @map("order_no") @db.VarChar(64)
+  userId             BigInt    @map("user_id") @db.UnsignedBigInt
+  pointPackageId     BigInt?   @map("point_package_id") @db.UnsignedBigInt
+  amount             Decimal   @db.Decimal(14, 2)
+  currency           String    @db.VarChar(10)
+  points             BigInt
+  packageSnapshot    Json      @map("package_snapshot")
+  paymentChannel     String    @map("payment_channel") @db.VarChar(32)
+  paymentMethod      String?   @map("payment_method") @db.VarChar(32)
+  status             String    @default("pending") @db.VarChar(32)
+  thirdPartyOrderNo  String?   @map("third_party_order_no") @db.VarChar(191)
+  paidAmount         Decimal?  @map("paid_amount") @db.Decimal(14, 2)
+  paidCurrency       String?   @map("paid_currency") @db.VarChar(10)
+  exchangeRate       Decimal?  @map("exchange_rate") @db.Decimal(18, 8)
+  refundedAmount     Decimal   @default(0) @map("refunded_amount") @db.Decimal(14, 2)
+  paidAt             DateTime? @map("paid_at")
+  expiredAt          DateTime? @map("expired_at")
+  createdAt          DateTime  @map("created_at")
+  updatedAt          DateTime  @map("updated_at")
+
+  @@unique([paymentChannel, thirdPartyOrderNo], map: "uk_payment_third_order")
+  @@index([userId, status], map: "idx_payment_user_status")
+  @@index([createdAt], map: "idx_payment_created")
+  @@map("payment_orders")
+}
+
+model OutboxEvent {
+  id            BigInt    @id @db.UnsignedBigInt
+  eventId       String    @unique @map("event_id") @db.VarChar(64)
+  aggregateType String    @map("aggregate_type") @db.VarChar(64)
+  aggregateId   String    @map("aggregate_id") @db.VarChar(64)
+  topic         String    @db.VarChar(128)
+  messageKey    String    @map("message_key") @db.VarChar(128)
+  payload       Json
+  status        String    @default("pending") @db.VarChar(20)
+  retryCount    Int       @default(0) @map("retry_count")
+  availableAt   DateTime  @map("available_at")
+  publishedAt   DateTime? @map("published_at")
+  createdAt     DateTime  @map("created_at")
+  updatedAt     DateTime  @map("updated_at")
+
+  @@index([status, availableAt, createdAt], map: "idx_outbox_pending")
+  @@map("outbox_events")
+}
+
+model ConsumedEvent {
+  id           BigInt   @id @db.UnsignedBigInt
+  consumerName String   @map("consumer_name") @db.VarChar(100)
+  eventId      String   @map("event_id") @db.VarChar(64)
+  topic        String   @db.VarChar(128)
+  processedAt  DateTime @map("processed_at")
+
+  @@unique([consumerName, eventId], map: "uk_consumed_event")
+  @@map("consumed_events")
+}
+
+/// Multi-step workflow steps (viral_copy etc.). Table already exists via 001_mvp.sql.
+model TaskStep {
+  id                 BigInt    @id @db.UnsignedBigInt
+  taskId             BigInt    @map("task_id") @db.UnsignedBigInt
+  stepNo             Int       @map("step_no")
+  stepCode           String    @map("step_code") @db.VarChar(64)
+  capability         String?   @db.VarChar(50)
+  modelId            BigInt?   @map("model_id") @db.UnsignedBigInt
+  providerEndpointId BigInt?   @map("provider_endpoint_id") @db.UnsignedBigInt
+  modelSnapshot      Json?     @map("model_snapshot")
+  pricingSnapshot    Json?     @map("pricing_snapshot")
+  status             String    @default("pending") @db.VarChar(32)
+  inputData          Json?     @map("input_data")
+  outputData         Json?     @map("output_data")
+  providerTaskId     String?   @map("provider_task_id") @db.VarChar(191)
+  retryCount         Int       @default(0) @map("retry_count")
+  maxRetries         Int       @default(3) @map("max_retries")
+  estimatedPoints    BigInt    @default(0) @map("estimated_points")
+  consumedPoints     BigInt    @default(0) @map("consumed_points")
+  startedAt          DateTime? @map("started_at")
+  finishedAt         DateTime? @map("finished_at")
+  errorCode          String?   @map("error_code") @db.VarChar(100)
+  errorMessage       String?   @map("error_message") @db.Text
+  createdAt          DateTime  @map("created_at")
+  updatedAt          DateTime  @map("updated_at")
+
+  @@unique([taskId, stepNo], map: "uk_task_step_no")
+  @@index([taskId, status], map: "idx_task_steps_task_status")
+  @@index([status], map: "idx_task_steps_status")
+  @@index([providerTaskId], map: "idx_task_steps_provider_task")
+  @@map("task_steps")
+}
+
+/// One row per external Provider submit/poll/cancel attempt.
+model ProviderCallLog {
+  id                 BigInt   @id @db.UnsignedBigInt
+  taskStepId         BigInt   @map("task_step_id") @db.UnsignedBigInt
+  providerEndpointId BigInt?  @map("provider_endpoint_id") @db.UnsignedBigInt
+  provider           String   @db.VarChar(32)
+  operation          String   @db.VarChar(64)
+  requestId          String?  @map("request_id") @db.VarChar(191)
+  providerTaskId     String?  @map("provider_task_id") @db.VarChar(191)
+  attemptNo          Int      @default(1) @map("attempt_no")
+  status             String   @db.VarChar(32)
+  requestSummary     Json?    @map("request_summary")
+  responseSummary    Json?    @map("response_summary")
+  httpStatus         Int?     @map("http_status") @db.UnsignedSmallInt
+  latencyMs          Int?     @map("latency_ms") @db.UnsignedInt
+  errorCode          String?  @map("error_code") @db.VarChar(100)
+  errorMessage       String?  @map("error_message") @db.Text
+  createdAt          DateTime @map("created_at")
+
+  @@index([taskStepId, createdAt], map: "idx_provider_call_step")
+  @@index([providerTaskId], map: "idx_provider_call_task")
+  @@index([provider, status, createdAt], map: "idx_provider_call_status")
+  @@map("provider_call_logs")
+}

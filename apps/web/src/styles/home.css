@@ -1,0 +1,252 @@
+/* Homepage — matches Modao prototype (light hero) */
+
+.home-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #111827;
+  overflow: hidden;
+}
+
+/* ---- Hero carousel ---- */
+.home-hero {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: calc(100vh - 52px);
+  min-height: 520px;
+  margin-top: 52px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-hero-slides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.home-hero-track {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  transition: transform 0.85s cubic-bezier(0.45, 0, 0.25, 1);
+  will-change: transform;
+}
+
+.home-hero-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.home-hero-panel-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.02) 0%,
+    rgba(0, 0, 0, 0.04) 55%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+  pointer-events: none;
+}
+
+.home-hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 32px;
+  max-width: 960px;
+  margin-top: -6vh;
+}
+
+.home-hero-title {
+  margin: 0 0 14px;
+  font-size: clamp(2.25rem, 4.8vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.25);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.home-hero-subtitle {
+  margin: 0 auto 32px;
+  max-width: 620px;
+  font-size: clamp(0.875rem, 1.6vw, 1.0625rem);
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.2);
+  line-height: 1.55;
+}
+
+.home-hero-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: clamp(32px, 8vw, 120px);
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.home-hero-buttons::-webkit-scrollbar {
+  display: none;
+}
+
+.home-hero-btn {
+  display: inline-flex;
+  flex: 0 1 220px;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(160px, 16vw, 220px);
+  padding: 16px 44px;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: clamp(1rem, 1.6vw, 1.1875rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  border: none;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
+  transition: filter 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.home-hero-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.home-hero-btn--commerce {
+  background: #4a90d9;
+}
+
+.home-hero-btn--digital {
+  background: #7ec4ea;
+}
+
+.home-hero-btn--free {
+  background: #2b4570;
+}
+
+.home-hero-dots {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.home-hero-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.home-hero-dot.active {
+  background: #374151;
+  transform: scale(1.2);
+}
+
+/* ---- Help modal ---- */
+.home-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.home-modal {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 28px 32px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  color: #111827;
+}
+
+.home-modal h2 {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+
+.home-modal p {
+  margin: 0 0 12px;
+  color: #4b5563;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.home-modal-actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.home-modal-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: none;
+  background: #4a90d9;
+  color: #fff;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.home-modal-btn:hover {
+  background: #3b7bc4;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+  .home-hero-content {
+    margin-top: 0;
+  }
+
+  .home-hero-buttons {
+    flex-direction: row;
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    gap: 8px;
+  }
+
+  .home-hero-btn {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    padding: 12px 6px;
+    font-size: clamp(0.6875rem, 3.2vw, 0.9375rem);
+  }
+}
+
+/* Dark theme override for homepage only when toggled */
+html[data-theme='dark'] .home-page {
+  background: #0f1419;
+}
